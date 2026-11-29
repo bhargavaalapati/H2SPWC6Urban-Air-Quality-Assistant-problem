@@ -93,10 +93,10 @@ export function AqiDecisionAndTrend({ snapshot, safety }: AqiDecisionAndTrendPro
             </p>
             {hourExtremes && (
               <div className="flex flex-wrap gap-2 text-[11px]">
-                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 font-semibold text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">
+                <span suppressHydrationWarning className="rounded-full bg-emerald-100 px-2.5 py-0.5 font-semibold text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">
                   Cleanest: {hourExtremes.cleanest.hourLabel} (AQI {hourExtremes.cleanest.aqi})
                 </span>
-                <span className="rounded-full bg-rose-100 px-2.5 py-0.5 font-semibold text-rose-900 dark:bg-rose-950 dark:text-rose-200">
+                <span suppressHydrationWarning className="rounded-full bg-rose-100 px-2.5 py-0.5 font-semibold text-rose-900 dark:bg-rose-950 dark:text-rose-200">
                   Worst: {hourExtremes.worst.hourLabel} (AQI {hourExtremes.worst.aqi})
                 </span>
               </div>
@@ -108,7 +108,7 @@ export function AqiDecisionAndTrend({ snapshot, safety }: AqiDecisionAndTrendPro
                 key={point.isoTime}
                 className="rounded-lg bg-slate-50 px-2 py-1.5 text-center dark:bg-slate-950/70"
               >
-                <span className="block text-[11px] text-slate-500 dark:text-slate-400">
+                <span suppressHydrationWarning className="block text-[11px] text-slate-500 dark:text-slate-400">
                   {formatShortHour(point.isoTime)}
                 </span>
                 <span className="mt-0.5 block text-sm font-bold text-slate-900 dark:text-white">

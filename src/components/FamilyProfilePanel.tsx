@@ -79,8 +79,8 @@ export function FamilyProfilePanel({
         <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-200">
           <Users className="h-3 w-3" aria-hidden="true" />
           {isCommunity
-            ? `${profile.communitySize.toLocaleString()} people`
-            : `${profile.householdSize} ${profile.householdSize === 1 ? 'person' : 'people'}`}
+            ? `${profile.communitySize.toLocaleString('en-US')} people`
+            : `${profile.householdSize.toLocaleString('en-US')} ${profile.householdSize === 1 ? 'person' : 'people'}`}
         </span>
       </div>
 

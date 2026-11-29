@@ -94,7 +94,7 @@ export function DailyActionChecklist({
             PM2.5 Exposure Avoided
           </dt>
           <dd className="mt-0.5 text-base font-bold text-slate-950 dark:text-white">
-            {impactTotals.pm25AvoidedUgPerDay.toLocaleString()} µg/day
+            {impactTotals.pm25AvoidedUgPerDay.toLocaleString('en-US')} µg/day
           </dd>
         </div>
         <div>
@@ -102,7 +102,7 @@ export function DailyActionChecklist({
             CO₂e Prevented
           </dt>
           <dd className="mt-0.5 text-base font-bold text-slate-950 dark:text-white">
-            {impactTotals.co2eSavedKgPerWeek.toLocaleString()} kg/week
+            {impactTotals.co2eSavedKgPerWeek.toLocaleString('en-US')} kg/week
           </dd>
         </div>
         <div>
@@ -110,7 +110,7 @@ export function DailyActionChecklist({
             Local PM2.5 Emissions Cut
           </dt>
           <dd className="mt-0.5 text-base font-bold text-slate-950 dark:text-white">
-            {impactTotals.pm25EmissionsPreventedGPerWeek.toLocaleString()} g/week
+            {impactTotals.pm25EmissionsPreventedGPerWeek.toLocaleString('en-US')} g/week
           </dd>
         </div>
       </dl>

@@ -96,7 +96,7 @@ export function AqiOverviewCard({
 
         <div className="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
           <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{formatObservedTime(snapshot.observedAt)}</span>
+          <span suppressHydrationWarning>{formatObservedTime(snapshot.observedAt)}</span>
         </div>
       </div>
 

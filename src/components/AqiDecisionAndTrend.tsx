@@ -15,9 +15,12 @@ interface AqiDecisionAndTrendProps {
 }
 
 function formatShortHour(iso: string): string {
-  const parsed = new Date(iso);
-  if (Number.isNaN(parsed.getTime())) return '';
-  return parsed.toLocaleTimeString('en-US', { hour: 'numeric' });
+  const match = /T(\d{2}):(\d{2})/.exec(iso);
+  if (!match) return '';
+  const hour = Number(match[1]);
+  const period = hour >= 12 ? 'PM' : 'AM';
+  const hour12 = hour % 12 || 12;
+  return `${hour12} ${period}`;
 }
 
 export function AqiDecisionAndTrend({ snapshot, safety }: AqiDecisionAndTrendProps) {

@@ -46,6 +46,18 @@ export interface CleanestWorstHours {
   worst: { isoTime: string; aqi: number; hourLabel: string };
 }
 
+function parseIsoWallClock(iso: string): { hour: number; minute: number } | null {
+  const match = /T(\d{2}):(\d{2})/.exec(iso);
+  if (!match || Number.isNaN(Date.parse(iso))) return null;
+  return { hour: Number(match[1]), minute: Number(match[2]) };
+}
+
+function formatWallClockTime(hour: number, minute: number): string {
+  const period = hour >= 12 ? 'PM' : 'AM';
+  const hour12 = hour % 12 || 12;
+  return `${hour12}:${String(minute).padStart(2, '0')} ${period}`;
+}
+
 /**
  * Returns the cleanest and worst valid hours from a 24-hour forecast series.
  */
@@ -54,32 +66,28 @@ export function findCleanestAndWorstHours(
 ): CleanestWorstHours | null {
   if (!hourly || hourly.length < 2) return null;
 
-  const valid = hourly.filter((point) => {
-    const date = new Date(point.isoTime);
-    return !Number.isNaN(date.getTime()) && Number.isFinite(point.aqi) && point.aqi >= 0;
-  });
+  const valid = hourly
+    .map((point) => ({ point, hm: parseIsoWallClock(point.isoTime) }))
+    .filter(
+      (entry): entry is { point: HourlyAqiPoint; hm: { hour: number; minute: number } } =>
+        entry.hm !== null && Number.isFinite(entry.point.aqi) && entry.point.aqi >= 0
+    );
 
   if (valid.length < 2) return null;
 
-  const cleanest = valid.reduce((low, cur) => (cur.aqi < low.aqi ? cur : low));
-  const worst = valid.reduce((high, cur) => (cur.aqi > high.aqi ? cur : high));
-
-  const formatHour = (iso: string) =>
-    new Date(iso).toLocaleTimeString('en-US', {
-      hour: 'numeric',
-      minute: '2-digit',
-    });
+  const cleanest = valid.reduce((low, cur) => (cur.point.aqi < low.point.aqi ? cur : low));
+  const worst = valid.reduce((high, cur) => (cur.point.aqi > high.point.aqi ? cur : high));
 
   return {
     cleanest: {
-      isoTime: cleanest.isoTime,
-      aqi: Math.round(cleanest.aqi),
-      hourLabel: formatHour(cleanest.isoTime),
+      isoTime: cleanest.point.isoTime,
+      aqi: Math.round(cleanest.point.aqi),
+      hourLabel: formatWallClockTime(cleanest.hm.hour, cleanest.hm.minute),
     },
     worst: {
-      isoTime: worst.isoTime,
-      aqi: Math.round(worst.aqi),
-      hourLabel: formatHour(worst.isoTime),
+      isoTime: worst.point.isoTime,
+      aqi: Math.round(worst.point.aqi),
+      hourLabel: formatWallClockTime(worst.hm.hour, worst.hm.minute),
     },
   };
 }
@@ -91,30 +99,30 @@ export function findCleanestAndWorstHours(
 export function findSaferWindowNote(hourly?: HourlyAqiPoint[]): string | null {
   if (!hourly || hourly.length === 0) return null;
 
-  const daytimePoints = hourly.filter((point) => {
-    const date = new Date(point.isoTime);
-    if (Number.isNaN(date.getTime())) return false;
-    const hour = date.getHours();
-    return hour >= 6 && hour <= 20 && Number.isFinite(point.aqi) && point.aqi >= 0;
-  });
+  const daytimePoints = hourly
+    .map((point) => ({ point, hm: parseIsoWallClock(point.isoTime) }))
+    .filter(
+      (entry): entry is { point: HourlyAqiPoint; hm: { hour: number; minute: number } } =>
+        entry.hm !== null &&
+        entry.hm.hour >= 6 &&
+        entry.hm.hour <= 20 &&
+        Number.isFinite(entry.point.aqi) &&
+        entry.point.aqi >= 0
+    );
 
   if (daytimePoints.length === 0) return null;
 
   const best = daytimePoints.reduce((lowest, current) =>
-    current.aqi < lowest.aqi ? current : lowest
+    current.point.aqi < lowest.point.aqi ? current : lowest
   );
 
-  if (best.aqi > 120) {
+  if (best.point.aqi > 120) {
     return 'Forecast stays elevated throughout the day; keep outdoor time minimal and avoid opening windows for ventilation.';
   }
 
-  const bestDate = new Date(best.isoTime);
-  const formattedHour = bestDate.toLocaleTimeString('en-US', {
-    hour: 'numeric',
-    minute: '2-digit',
-  });
+  const formattedHour = formatWallClockTime(best.hm.hour, best.hm.minute);
 
-  return `Cleaner air is projected around ${formattedHour} (estimated AQI ${Math.round(best.aqi)}), making it a better window for brief ventilation or errands.`;
+  return `Cleaner air is projected around ${formattedHour} (estimated AQI ${Math.round(best.point.aqi)}), making it a better window for brief ventilation or errands.`;
 }
 
 /**

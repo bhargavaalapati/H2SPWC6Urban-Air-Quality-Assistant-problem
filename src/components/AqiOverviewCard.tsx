@@ -13,16 +13,22 @@ interface AqiOverviewCardProps {
   isLoading: boolean;
 }
 
+const SHORT_MONTHS = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+] as const;
+
 function formatObservedTime(iso: string | null): string {
   if (!iso) return 'Timestamp unavailable';
-  const parsed = new Date(iso);
-  if (Number.isNaN(parsed.getTime())) return iso;
-  return parsed.toLocaleString('en-IN', {
-    day: 'numeric',
-    month: 'short',
-    hour: 'numeric',
-    minute: '2-digit',
-  });
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(iso);
+  if (!match) return iso;
+  const month = SHORT_MONTHS[Number(match[2]) - 1];
+  if (!month) return iso;
+  const day = Number(match[3]);
+  const hour = Number(match[4]);
+  const period = hour >= 12 ? 'pm' : 'am';
+  const hour12 = hour % 12 || 12;
+  return `${day} ${month}, ${hour12}:${match[5]} ${period}`;
 }
 
 function formatPollutant(value: number | null | undefined): string {
